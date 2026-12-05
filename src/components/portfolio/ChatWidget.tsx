@@ -1,17 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Volume2, VolumeX, Globe, Sparkles } from "lucide-react";
+import { X, Send, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import Lottie from "lottie-react";
-import spookyCatAnimation from "../../../public/spooky-cat.json";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+const Lottie = lazy(() => import("lottie-react"));
 import { 
   useAIKnowledge, 
   useProfile, 
@@ -36,9 +28,22 @@ export const ChatWidget = () => {
   const [isTyping, setIsTyping] = useState(false);
   
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(false);
-  
+  const [catAnimData, setCatAnimData] = useState<object | null>(null);
 
-  const { data: knowledgeBase } = useAIKnowledge();
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/spooky-cat.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setCatAnimData(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { data: knowledgeBase } = useAIKnowledge(isOpen);
   const { data: profile } = useProfile();
   const { data: projects } = useProjects();
   const { data: skills } = useSkills();
@@ -165,7 +170,11 @@ export const ChatWidget = () => {
           ) : (
             <motion.div key="chat" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} className="relative w-12 h-12 flex items-center justify-center">
               <div className="w-[150%] h-[150%] absolute flex items-center justify-center" style={{ filter: 'brightness(0) saturate(100%) invert(53%) sepia(80%) saturate(2891%) hue-rotate(346deg) brightness(99%) contrast(96%)' }}>
-                <Lottie animationData={spookyCatAnimation} loop={true} />
+                {catAnimData && (
+                  <Suspense fallback={null}>
+                    <Lottie animationData={catAnimData} loop={true} />
+                  </Suspense>
+                )}
               </div>
             </motion.div>
           )}
@@ -188,7 +197,11 @@ export const ChatWidget = () => {
                   <div className="relative">
                     <div className="w-12 h-12 flex items-center justify-center relative">
                       <div className="w-[150%] h-[150%] absolute flex items-center justify-center" style={{ filter: 'brightness(0) saturate(100%) invert(53%) sepia(80%) saturate(2891%) hue-rotate(346deg) brightness(99%) contrast(96%)' }}>
-                        <Lottie animationData={spookyCatAnimation} loop={true} />
+                        {catAnimData && (
+                          <Suspense fallback={null}>
+                            <Lottie animationData={catAnimData} loop={true} />
+                          </Suspense>
+                        )}
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-black" />

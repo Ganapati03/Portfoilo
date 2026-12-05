@@ -1,11 +1,37 @@
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useProfile } from "@/integrations/supabase/hooks";
-import Lottie from "lottie-react";
-import catAnimation from "../../../public/cat.json";
+
+const Lottie = lazy(() => import("lottie-react"));
 
 export const Footer = () => {
   const { data: profile } = useProfile();
+  const footerRef = useRef<HTMLDivElement>(null);
+  const [catAnimData, setCatAnimData] = useState<object | null>(null);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el || catAnimData) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          fetch("/cat.json")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+              if (data) setCatAnimData(data);
+            })
+            .catch(() => {});
+        }
+      },
+      { rootMargin: "300px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [catAnimData]);
 
   const socials = [
     { icon: Github, href: profile?.github_url || "#", label: "GitHub" },
@@ -14,17 +40,21 @@ export const Footer = () => {
   ];
 
   return (
-    <div className="relative w-full">
+    <div ref={footerRef} className="relative w-full">
       {/* Container for the walking cat, sitting exactly on top of the footer border */}
       <div className="absolute top-0 left-0 w-full h-[300px] -translate-y-full overflow-hidden pointer-events-none z-20">
-        <motion.div
-          initial={{ x: "-20vw" }}
-          animate={{ x: "100vw" }}
-          transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
-          className="absolute -bottom-[30px] left-0 w-[350px] h-[350px]"
-        >
-          <Lottie animationData={catAnimation} loop={true} />
-        </motion.div>
+        {catAnimData && (
+          <motion.div
+            initial={{ x: "-20vw" }}
+            animate={{ x: "100vw" }}
+            transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
+            className="absolute -bottom-[30px] left-0 w-[350px] h-[350px]"
+          >
+            <Suspense fallback={null}>
+              <Lottie animationData={catAnimData} loop={true} />
+            </Suspense>
+          </motion.div>
+        )}
       </div>
 
       <footer className="py-12 border-t border-white/10 bg-background relative overflow-hidden">

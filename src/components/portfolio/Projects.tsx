@@ -46,12 +46,16 @@ const ProjectCard = ({ project, index }: { project: any, index: number }) => {
             <img
               src={project.image_url}
               alt={project.title}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover brightness-[0.8] grayscale"
             />
             {/* Hover Image: Colored wipe animation */}
             <img
               src={project.image_url}
               alt={project.title}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover transition-all duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] [clip-path:inset(100%_0_0_0)] group-hover:[clip-path:inset(0_0_0_0)]"
             />
           </div>

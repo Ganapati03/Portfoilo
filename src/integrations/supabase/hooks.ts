@@ -344,7 +344,7 @@ export const useDeleteCertification = () => {
 };
 
 // --- AI KNOWLEDGE ---
-export const useAIKnowledge = () => {
+export const useAIKnowledge = (enabled: boolean = true) => {
   return useQuery({
     queryKey: ["ai_knowledge"],
     queryFn: async () => {
@@ -355,6 +355,7 @@ export const useAIKnowledge = () => {
       if (error) throw error;
       return data;
     },
+    enabled,
   });
 };
 

@@ -35,29 +35,12 @@ export const Certifications = () => {
           <style>
             {`
               @keyframes marqueeLeftToRight {
-                0% { transform: translateX(-10%); }
+                0% { transform: translateX(var(--marquee-shift, -25%)); }
                 100% { transform: translateX(0%); }
               }
               .animate-marquee-ltr {
-                animation: marqueeLeftToRight 10s linear infinite;
-              }
-              @keyframes diagonalFlash {
-                0% { left: -150%; opacity: 0; }
-                10% { opacity: 1; }
-                30% { left: 150%; opacity: 0; }
-                100% { left: 150%; opacity: 0; }
-              }
-              .flash-effect {
-                position: absolute;
-                top: 0;
-                left: -150%;
-                width: 120%;
-                height: 100%;
-                background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 20%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.3) 80%, transparent);
-                transform: skewX(-25deg);
-                z-index: 5;
-                pointer-events: none;
-                animation: diagonalFlash 4s infinite;
+                animation: marqueeLeftToRight 12s linear infinite;
+                will-change: transform;
               }
             `}
           </style>
@@ -65,24 +48,32 @@ export const Certifications = () => {
           <div className="absolute top-0 bottom-0 left-0 w-24 bg-gradient-to-r from-background to-transparent z-20 pointer-events-none" />
           <div className="absolute top-0 bottom-0 right-0 w-24 bg-gradient-to-l from-background to-transparent z-20 pointer-events-none" />
           
-          <div className="flex w-max animate-marquee-ltr hover:[animation-play-state:paused]">
-            {/* Create 10 identical blocks to ensure the screen is filled even if there are only 1 or 2 certifications. 
-                Animating 10% exactly translates 1 block. */}
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((blockIdx) => (
-              <div key={blockIdx} className="flex gap-8 pr-8 shrink-0">
-                {certifications?.map((cert, index) => (
-                  <div
-                    key={`${cert.id}-${blockIdx}-${index}`}
-                    className="group relative h-[220px] w-[320px] sm:h-[260px] sm:w-[380px] md:h-[300px] md:w-[450px] shrink-0 rounded-[2rem] overflow-hidden border border-white/10 bg-secondary/20 cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.3)]"
-                  >
-                    {/* Background Image filling the card */}
-                    {cert.image_url ? (
-                      <img 
-                        src={cert.image_url} 
-                        alt={cert.name}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                    ) : (
+          {(() => {
+            const blockCount = (certifications?.length || 0) >= 3 ? 2 : 4;
+            const shift = blockCount === 2 ? "-50%" : "-25%";
+            const blocks = Array.from({ length: blockCount }, (_, idx) => idx + 1);
+            return (
+              <div
+                className="flex w-max animate-marquee-ltr hover:[animation-play-state:paused]"
+                style={{ "--marquee-shift": shift } as React.CSSProperties}
+              >
+                {blocks.map((blockIdx) => (
+                  <div key={blockIdx} className="flex gap-8 pr-8 shrink-0">
+                    {certifications?.map((cert, index) => (
+                      <div
+                        key={`${cert.id}-${blockIdx}-${index}`}
+                        className="group relative h-[220px] w-[320px] sm:h-[260px] sm:w-[380px] md:h-[300px] md:w-[450px] shrink-0 rounded-[2rem] overflow-hidden border border-white/10 bg-secondary/20 cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.3)]"
+                      >
+                        {/* Background Image filling the card */}
+                        {cert.image_url ? (
+                          <img 
+                            src={cert.image_url} 
+                            alt={cert.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          />
+                        ) : (
                       <div className="absolute inset-0 w-full h-full bg-secondary/50 flex flex-col items-center justify-center gap-4 transition-transform duration-700 group-hover:scale-110">
                         <Award className="w-16 h-16 text-portfolio-muted transition-colors duration-500 group-hover:text-accent" />
                         <span className="text-portfolio-muted font-medium text-sm px-4 text-center">No Image Provided</span>
@@ -133,6 +124,8 @@ export const Certifications = () => {
               </div>
             )}
           </div>
+            );
+          })()}
         </div>
     </section>
   );

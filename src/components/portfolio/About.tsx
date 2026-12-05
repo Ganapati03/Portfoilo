@@ -76,8 +76,10 @@ export const About = () => {
                 className="relative w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-white/10 z-10"
               >
                 <img
-                  src={profile?.avatar_url || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop"}
+                  src={profile?.avatar_url || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop"}
                   alt="Profile Portrait"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover grayscale-[50%] group-hover:grayscale-0 transition-all duration-700"
                 />
                 {/* Diagonal Flash Effect */}

@@ -1,5 +1,5 @@
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useSkills } from "@/integrations/supabase/hooks";
 import { Database } from "@/integrations/supabase/types";
@@ -15,17 +15,9 @@ export const Skills = () => {
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const y1 = useTransform(scrollYProgress, [0, 1], [100, -100]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [-100, 100]);
 
   // Group skills by category
   const skillsByCategory = skillsData?.reduce((acc, skill) => {
@@ -34,9 +26,13 @@ export const Skills = () => {
     return acc;
   }, {} as Record<string, Skill[]>) || {};
 
-  // For the infinite marquee
-  const allSkillNames = skillsData?.map(s => s.name) || ["React", "TypeScript", "Node.js", "Three.js", "Framer Motion", "Tailwind CSS", "Next.js"];
-  const duplicatedMarquee = [...allSkillNames, ...allSkillNames, ...allSkillNames];
+  // For the infinite marquee (avoid mutating array during render)
+  const { forwardMarquee, reverseMarquee } = useMemo(() => {
+    const allSkillNames = skillsData?.map(s => s.name) || ["React", "TypeScript", "Node.js", "Three.js", "Framer Motion", "Tailwind CSS", "Next.js"];
+    const fwd = [...allSkillNames, ...allSkillNames, ...allSkillNames];
+    const rev = [...fwd].reverse();
+    return { forwardMarquee: fwd, reverseMarquee: rev };
+  }, [skillsData]);
 
   if (isLoading) {
     return (
@@ -56,7 +52,7 @@ export const Skills = () => {
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
           className="flex whitespace-nowrap"
         >
-          {duplicatedMarquee.map((name, i) => (
+          {forwardMarquee.map((name, i) => (
             <span key={i} className="text-8xl font-display font-black mx-8 text-white uppercase">
               {name}
             </span>
@@ -70,7 +66,7 @@ export const Skills = () => {
           transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
           className="flex whitespace-nowrap"
         >
-          {duplicatedMarquee.reverse().map((name, i) => (
+          {reverseMarquee.map((name, i) => (
             <span key={i} className="text-8xl font-display font-black mx-8 text-white uppercase text-outline">
               {name}
             </span>
